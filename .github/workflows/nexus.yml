@@ -1,0 +1,34 @@
+name: Build NEXUS Website
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract project
+        run: unzip -o nexus-portfolio.zip -d nexus
+
+      - name: Build website
+        run: |
+          PROJECT=$(find nexus -name package.json -not -path '*/node_modules/*' | head -n 1)
+          test -n "$PROJECT"
+          cd "$(dirname "$PROJECT")"
+          npm install
+          npm run build
+          test -f dist/index.html
+          cd dist
+          zip -r "$GITHUB_WORKSPACE/NEXUS-hosting.zip" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-hosting
+          path: NEXUS-hosting.zip
